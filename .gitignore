@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.env*
+.openai/
+*.pem
+*.key
+*.p12
+*.pfx
+*.zip
+*.log
+backups/

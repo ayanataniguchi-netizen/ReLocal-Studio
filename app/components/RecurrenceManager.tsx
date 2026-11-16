@@ -1,0 +1,9 @@
+'use client';
+import {useState} from 'react';
+import {State} from '../lib/operations';
+import {RepeatConfig,jstDate,shiftDate,repeatError,repeatNames} from '../lib/studio';
+import RepeatEditor from './RepeatEditor';
+export default function RecurrenceManager({state,onSave}:{state:State;onSave:(state:State)=>boolean}){
+ const [editing,setEditing]=useState('');const [config,setConfig]=useState<RepeatConfig|null>(null);const [error,setError]=useState('');
+ return <section className="panel recurrence-manager"><h2>繰り返しルール</h2><p>このブラウザーの起動時に不足分を作成します。1回につき最大200回分です。閉じている間の自動実行や社員間共有はありません。</p>{(state.recurrences||[]).map(r=><article key={r.id}><div><strong>{r.template.name}</strong><small>{repeatNames[r.config.pattern]} · {r.config.startDate}〜{r.config.until||'無期限'} · {state.projects.find(p=>p.id===r.template.project)?.deletedAt?'所属案件がゴミ箱のため保留':r.config.enabled?'有効':'停止中'}</small></div><button className="secondary" onClick={()=>{setEditing(r.id);setConfig({...r.config});setError('')}}>ルールを編集</button></article>)}{!state.recurrences?.length&&<p>登録済みのルールはありません。タスク詳細から設定できます。</p>}{editing&&config&&<form onSubmit={e=>{e.preventDefault();const message=repeatError(config);setError(message);if(message)return;const today=jstDate();if(onSave({...state,recurrences:state.recurrences?.map(r=>r.id===editing?{...r,config:{...config},cursor:shiftDate(today,-1),effectiveFrom:today}:r)})){setEditing('');setConfig(null)}}}><RepeatEditor allowNone={false} value={config} onChange={value=>setConfig(value||{...config,enabled:false})} defaultDate={config.startDate}/><p>変更は日本時間の今日以降に適用し、すでに作成したタスクは書き換えません。再開時も今日以降を対象にします。</p>{error&&<p className="error" role="alert">{error}</p>}<div><button className="secondary" type="button" onClick={()=>setEditing('')}>キャンセル</button><button className="primary" type="submit">ルールを保存</button></div></form>}</section>
+}

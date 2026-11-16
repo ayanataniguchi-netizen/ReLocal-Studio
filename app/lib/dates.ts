@@ -1,0 +1,2 @@
+export function calendarDate(value:string){return /^\d{4}-\d{2}-\d{2}$/.test(value)&&value.slice(0,4)!=='0000'&&!Number.isNaN(Date.parse(value+'T00:00:00Z'))&&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value}
+export function dateError(start:string,due:string){if(start&&!calendarDate(start)||due&&!calendarDate(due))return '日付は4桁の西暦と、実在する月・日を指定してください。';if(start&&due&&start>due)return '締切日は開始日以降を指定してください。';return ''}
